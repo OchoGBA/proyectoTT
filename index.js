@@ -1,10 +1,7 @@
 console.log('Inicializando Proyecto');
 
 const args = process.argv.slice(2);
-
 const [method, endpoint, ...params] = args;
-//console.log(metodo, endpoint, params);
-
 
 async function getProducts(endpoint) {
     try {
@@ -59,10 +56,10 @@ async function deleteProduct(endpoint) {
 
 
 switch (method) {
-    case "GET":
+    case "GET":{
         getProducts(endpoint);
-        break;
-    case "POST":
+        break;}
+    case "POST":{
         const [title, price, category] = params;
         let product = {
             title: title,
@@ -73,10 +70,10 @@ switch (method) {
         };
         postProduct(endpoint, product);
 
-        break;
-    case "DELETE":
+        break;}
+    case "DELETE":{
         deleteProduct(endpoint);
-        break;
+        break;}
     default:
         console.log('Comando no reconocido');
 }
