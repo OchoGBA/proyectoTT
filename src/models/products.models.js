@@ -1,25 +1,59 @@
-import fs from 'fs';
-import path from "path";
-/* const __dirname = import.meta.dirname;
-const ruta = path.join(); */
-import datos from "../data/data.json" with {type: "json"}
-console.log(datos);
+import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+import { db } from '../data/data.js';
 
-//const data = fs.readFileSync(data.txt, 'utf8');
-//console.log(data);
+export const obtenerProductos = async () => {
+    try {
+        const querySnapshot = await getDocs(collection(db, "products"));
+        return querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+    } catch (error) {
+        console.error(`Error obteniendo la colección PRODUCTS:`, error);
+        throw error;
+    }
+};
 
-/* export async function getProducts() {
-    fs.readFile('..\data\data.json', 'utf8', (err, data) => {
-        if (err) {
-            console.error('Error al leer el archivo:', err);
-            return;
+export const obtenerPorId = async (idDocumento) => {
+    try {
+        const docRef = doc(db, "products", String(idDocumento));
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            return { ...docSnap.data(), id: docSnap.id };
+        } else {
+            return null;
         }
-        console.log(data);
-        const data_obj = JSON.parse(data)
-        console.log(data_obj)
-    });
-} */
+    } catch (error) {
+        console.error(`Error obteniendo el documento con ID ${idDocumento}:`, error);
+        throw error;
+    }
+};
 
-export async function getProducts() {
-    return datos;
-}
+export const buscarPorConsulta = async (valor) => {
+    try {
+        const q = query(collection(db, "products"), where("categoria", "==", valor));
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (error) {
+        console.error(`Error realizando la consulta en products:`, error);
+        throw error;
+    }
+};
+
+export const crearProducto = async (nuevoProducto) => {
+    try {
+        const docRef = await addDoc(collection(db, "products"), nuevoProducto);
+        return { id: docRef.id, ...nuevoProducto };
+    } catch (error) {
+        console.error(`Error creando el producto en products:`, error);
+        throw error;
+    }
+};
+
+export const eliminarProducto = async (idDocumento) => {
+    try {
+        const docRef = doc(db, "products", idDocumento);
+        await deleteDoc(docRef);
+        return idDocumento;
+    } catch (error) {
+        console.error(`Error eliminando el documento con ID ${idDocumento}:`, error);
+        throw error;
+    }
+};

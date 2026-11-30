@@ -242,11 +242,11 @@
   }
 ]; */
 
-import { getProducts } from "../models/products.models.js";
+import { obtenerPorId, obtenerProductos } from "../models/products.models.js";
 
 
 export const getAllProductsServices = async (category) => {
-  const products = await getProducts();
+  const products = await obtenerProductos();
   if (category) {
     const products_q = products.filter(product => product.category == category);
     return products_q
@@ -255,7 +255,6 @@ export const getAllProductsServices = async (category) => {
   }
 }
 export const getProductService = async (id) => {
-  const products = await getProducts();
-  const product = products.find(product => product.id === id)
-  return product
+  const products = await obtenerPorId(id);
+  return products
 }

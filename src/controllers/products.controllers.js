@@ -24,7 +24,7 @@ export async function getAllProducts(req, res) {
 }
 
 export async function getProduct(req, res) {
-    const id = Number(req.params.id);
+    const id = req.params.id;
     if(id){
         try{
             const product = await getProductService(id);
