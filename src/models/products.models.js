@@ -1,4 +1,4 @@
-import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../data/data.js';
 
 export const obtenerProductos = async () => {
@@ -28,9 +28,15 @@ export const obtenerPorId = async (idDocumento) => {
 
 export const buscarPorConsulta = async (valor) => {
     try {
-        const q = query(collection(db, "products"), where("categoria", "==", valor));
-        const querySnapshot = await getDocs(q);
-        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const querySnapshot = await getDocs(collection(db, "products"));
+        const categoriaBuscada = String(valor).trim().toLowerCase();
+
+        return querySnapshot.docs
+            .map(doc => ({ id: doc.id, ...doc.data() }))
+            .filter(producto => {
+                const categoria = producto.categoria ?? producto.category;
+                return String(categoria ?? "").trim().toLowerCase() === categoriaBuscada;
+            });
     } catch (error) {
         console.error(`Error realizando la consulta en products:`, error);
         throw error;

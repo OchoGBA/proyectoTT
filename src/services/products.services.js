@@ -1,4 +1,4 @@
-// Ya no necesito este JSON
+// Ya no necesito este JSON ahora traigo los productos desde firebase
 /* const products = [
   {
     "id": 1,
@@ -242,19 +242,19 @@
   }
 ]; */
 
-import { obtenerPorId, obtenerProductos } from "../models/products.models.js";
-
+import { buscarPorConsulta, obtenerProductos, obtenerPorId } from "../models/products.models.js";
 
 export const getAllProductsServices = async (category) => {
-  const products = await obtenerProductos();
-  if (category) {
-    const products_q = products.filter(product => product.category == category);
-    return products_q
-  } else {
-    return products
-  }
+    if(category){
+        const products_q = await buscarPorConsulta(category)
+        return products_q
+    }else{
+      const products = await obtenerProductos();
+      console.log(products)
+      return products
+    }
 }
+
 export const getProductService = async (id) => {
-  const products = await obtenerPorId(id);
-  return products
+    return await obtenerPorId(id);
 }

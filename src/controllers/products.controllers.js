@@ -2,7 +2,7 @@ import { getAllProductsServices, getProductService } from "../services/products.
 
 
 export async function getAllProducts(req, res) {
-    const category = req.query.category;
+    const category = req.query.category ?? req.query.categoria;
     try{
         const products = await getAllProductsServices(category);
         if(products.length > 0){
