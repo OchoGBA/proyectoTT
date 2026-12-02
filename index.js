@@ -9,7 +9,7 @@ const app = express();
 console.log("Test nodemon")
 
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: "*"
 }));
 
 app.use(bodyParser.json());
