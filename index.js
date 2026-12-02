@@ -1,12 +1,10 @@
 import express from "express";
 import cors from "cors";
-import rutasProductos from "./src/routes/products.routes.js";
-import authRouter from "./src/routes/auth.routes.js";
 import bodyParser from "body-parser";
+import rutasProductos from "./src/routes/products.routes.js";
+import authRouter from './src/routes/auth.routes.js';
 
 const app = express();
-
-console.log("Test nodemon")
 
 app.use(cors({
     origin: "*"
@@ -19,6 +17,7 @@ app.use((req, res, next) => {
     next();
 })
 
+
 app.use('/auth', authRouter);
 app.use("/api", rutasProductos);
 
@@ -29,9 +28,6 @@ app.use((req, res, next) => {
         mensaje: `el recurso ${req.url} no existe`
     })
 })
-
-//eliminar este console de test
-console.log(app.options.projectId);
 
 const PORT = 3000;
 

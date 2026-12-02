@@ -5,9 +5,13 @@ variables:
     secret: true
   - key: json_web_token_16zf
     secret: true
+  - key: json_web_token_1bxf
+    secret: true
+    disabled: false
+  - key: json_web_token_0e7u
+    secret: true
+    disabled: false
 auth:
-  - id: b7a72587-63a3-413e-86af-fc7b3b3aac10
-    type: bearer
-    name: bearer auth
-    credentials:
-      token: "{{json_web_token_16zf}}"
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0e7u}}"

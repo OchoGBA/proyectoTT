@@ -1,23 +1,21 @@
-# Proyecto TT
+# TalentoStore
 
-Aplicacion de comercio electronico completa formada por:
+Aplicación full stack desarrollada con Node.js, Express, Firebase y React.
 
-- **Backend:** Node.js, Express y Firebase Cloud Firestore.
-- **Frontend:** React, Vite y Tailwind CSS.
-- **Estudiante/usuario demo:** TalentoStore.
+## Descripción
 
-El frontend consume la API REST para listar productos, filtrarlos por categoria y consultar un producto por el ID de su documento en Firestore.
+TalentoStore permite consultar productos almacenados en Cloud Firestore desde una API REST y mostrarlos en una interfaz web construida con React y Vite.
 
-## Caracteristicas
+El proyecto incluye:
 
-- Consulta de todos los productos desde Firestore.
-- Filtro por categoria con query parameter.
-- Consulta de un producto por ID con path parameter.
-- Interfaz adaptable con carrito de compras.
-- Inspector HTTP para visualizar URL, estado, tiempo y respuesta JSON.
-- Ruta de inicio de sesion de demostracion.
+- Catálogo de productos.
+- Filtro por categoría.
+- Consulta de productos por ID.
+- Carrito de compras.
+- Inspector de peticiones HTTP.
+- Inicio de sesión de demostración con JWT.
 
-## Tecnologias
+## Tecnologías
 
 ### Backend
 
@@ -29,13 +27,11 @@ El frontend consume la API REST para listar productos, filtrarlos por categoria 
 - JSON Web Token
 - dotenv
 - CORS
-- body-parser
-- Nodemon
 
 ### Frontend
 
-- React 18
-- Vite 5
+- React
+- Vite
 - Tailwind CSS
 - Lucide React
 
@@ -43,36 +39,38 @@ El frontend consume la API REST para listar productos, filtrarlos por categoria 
 
 - Node.js 18 o superior.
 - npm.
-- Un proyecto de Firebase con Firestore habilitado.
-- Una aplicacion web registrada en Firebase.
+- Un proyecto de Firebase.
+- Cloud Firestore habilitado.
 
-## Configuracion
+## Configuración
 
-### 1. Instalar el backend
+### 1. Instalar las dependencias del backend
 
-Desde la raiz de `proyectoTT`:
+Desde la carpeta `proyectoTT`:
 
 ```bash
 npm install
 ```
 
-Crea o actualiza el archivo `.env` con las variables necesarias:
+Crear un archivo `.env` con las variables de Firebase:
 
 ```env
 apiKey=TU_API_KEY
 authDomain=TU_PROYECTO.firebaseapp.com
 storageBucket=TU_PROYECTO.firebasestorage.app
 appId=TU_APP_ID
-JWT_SECRET_KEY=UNA_CLAVE_SECRETA
+JWT_SECRET_KEY=TU_CLAVE_SECRETA
 ```
 
-La conexion utiliza actualmente el `projectId` `back-tt` y el `messagingSenderId` configurado en `src/data/data.js`. Si usas otro proyecto, modifica tambien esos datos.
+El proyecto usa actualmente `projectId: "back-tt"` y un `messagingSenderId` específico en `src/data/data.js`. Estos valores deben reemplazarse si se utiliza otro proyecto de Firebase.
 
-El archivo `.env` no debe subirse al repositorio ni compartirse.
+> No subas el archivo `.env` ni compartas las credenciales.
 
 ### 2. Configurar Firestore
 
-La API consulta la coleccion `products`. Cada documento puede contener campos compatibles con el frontend:
+Crear una colección llamada `products`.
+
+Cada documento puede tener, como mínimo, los siguientes campos:
 
 ```json
 {
@@ -81,70 +79,71 @@ La API consulta la coleccion `products`. Cada documento puede contener campos co
   "precio": 999,
   "stock": 10,
   "imagen": "https://ejemplo.com/producto.png",
-  "descripcion": "Descripcion del producto"
+  "descripcion": "Descripción del producto"
 }
 ```
 
-El ID usado por la ruta `/:id` debe ser el ID del documento en Firestore. El backend tambien admite las propiedades `title`, `category`, `price`, `image`, `description` y `rating.count` mediante su normalizador del frontend.
+El campo utilizado por la ruta `/api/products/:id` debe ser el ID generado por el documento en Firestore.
 
-Configura las reglas de seguridad de Firestore segun tus necesidades.
+También se aceptan algunos nombres alternativos mediante el normalizador del frontend:
+
+- `title` o `nombre`.
+- `category` o `categoria`.
+- `price` o `precio`.
+- `image` o `imagen`.
+- `description` o `descripcion`.
 
 ### 3. Instalar el frontend
-
-Desde la raiz de `proyectoTT`:
 
 ```bash
 cd front
 npm install
 ```
 
-Crea `front/.env` con la URL del backend:
+Crear `front/.env`:
 
 ```env
 VITE_API_URL=http://localhost:3000
 ```
 
-Vite expone al navegador cualquier variable que comienza con `VITE_`.
+## Ejecución
 
-## Ejecucion
+### Backend
 
-### Iniciar el backend
-
-Desde la raiz de `proyectoTT`:
+Desde la carpeta `proyectoTT`:
 
 ```bash
 npm run dev
 ```
 
-Sin reinicio automatico:
+También puede iniciarse sin Nodemon:
 
 ```bash
 npm start
 ```
 
-El backend queda disponible en `http://localhost:3000`.
+Servidor disponible en:
 
-### Iniciar el frontend
+```text
+http://localhost:3000
+```
 
-En otra terminal:
+### Frontend
+
+Desde otra terminal:
 
 ```bash
 cd front
 npm run dev
 ```
 
-Vite mostrara la URL local del frontend, normalmente `http://localhost:5173`.
+Vite normalmente iniciará la aplicación en:
 
-### Compilar el frontend
-
-```bash
-cd front
-npm run build
+```text
+http://localhost:5173
 ```
 
-## API REST
-
-Todas las rutas de productos se sirven bajo el prefijo `/api`.
+## API
 
 ### Obtener todos los productos
 
@@ -152,7 +151,7 @@ Todas las rutas de productos se sirven bajo el prefijo `/api`.
 GET /api/products
 ```
 
-Respuesta exitosa:
+Respuesta:
 
 ```json
 {
@@ -161,13 +160,13 @@ Respuesta exitosa:
 }
 ```
 
-### Filtrar por categoria
+### Filtrar productos por categoría
 
 ```http
 GET /api/products?category=electronics
 ```
 
-El filtro acepta tanto `category` como `categoria`, pero el frontend utiliza `category`. La comparacion no distingue mayusculas/minusculas y elimina espacios alrededor del valor.
+La API también acepta el parámetro `categoria`.
 
 ### Obtener un producto por ID
 
@@ -175,7 +174,7 @@ El filtro acepta tanto `category` como `categoria`, pero el frontend utiliza `ca
 GET /api/products/ID_DEL_DOCUMENTO
 ```
 
-Respuesta exitosa:
+Respuesta:
 
 ```json
 {
@@ -184,7 +183,7 @@ Respuesta exitosa:
 }
 ```
 
-### Iniciar sesion
+### Inicio de sesión
 
 ```http
 POST /auth/login
@@ -196,22 +195,20 @@ Content-Type: application/json
 }
 ```
 
-Credenciales configuradas actualmente en `src/controllers/auth.controllers.js`. Una autenticacion valida devuelve un token JWT.
+Las credenciales están configuradas actualmente en `src/controllers/auth.controllers.js`.
 
-El middleware `src/middlewares/authentication.js` puede verificar tokens enviados como `Authorization: Bearer TOKEN`, pero actualmente no protege las rutas de productos.
+## Códigos HTTP
 
-## Codigos de respuesta
-
-| Codigo | Situacion |
+| Código | Situación |
 | --- | --- |
 | `200` | Consulta realizada correctamente |
-| `400` | Falta un parametro obligatorio |
+| `400` | Falta un parámetro obligatorio |
 | `401` | Credenciales o token ausente |
-| `403` | Token JWT invalido |
-| `404` | Producto, categoria o ruta no encontrada |
-| `500` | Error interno o de Firebase |
+| `403` | Token JWT inválido |
+| `404` | Producto o ruta no encontrada |
+| `500` | Error interno del servidor o Firebase |
 
-## Estructura del proyecto
+## Estructura
 
 ```text
 proyectoTT/
@@ -237,36 +234,48 @@ proyectoTT/
     └── utils/
 ```
 
-## Organizacion del backend
+## Organización del backend
 
-- `index.js`: configura Express, CORS y el puerto.
-- `src/routes/`: declara las rutas HTTP.
-- `src/controllers/`: procesa solicitudes y respuestas.
-- `src/services/`: contiene la logica de aplicacion.
-- `src/models/`: realiza operaciones sobre Firebase.
-- `src/data/data.js`: inicializa Firebase, Firestore y Authentication.
-- `src/middlewares/authentication.js`: verifica tokens JWT.
-- `src/utils/token-generator.js`: genera tokens JWT.
+- `index.js`: configuración de Express y CORS.
+- `src/routes/`: definición de rutas.
+- `src/controllers/`: manejo de solicitudes y respuestas.
+- `src/services/`: lógica de la aplicación.
+- `src/models/`: operaciones con Firebase.
+- `src/data/data.js`: inicialización de Firebase.
+- `src/middlewares/authentication.js`: validación de tokens JWT.
+- `src/utils/token-generator.js`: generación de tokens JWT.
 
-## Organizacion del frontend
+## Organización del frontend
 
-- `src/App.jsx`: estado principal, carrito y contenido de la interfaz.
-- `src/components/`: componentes visuales de productos, filtros y navegacion.
-- `src/config/env.js`: lectura y normalizacion de `VITE_API_URL`.
-- `src/services/productsApi.js`: peticiones HTTP y normalizacion de respuestas.
-- `src/utils/categoryVisuals.js`: estilos visuales asociados a categorias.
+- `src/App.jsx`: estado principal de la aplicación y carrito.
+- `src/components/`: componentes visuales.
+- `src/config/env.js`: lectura de `VITE_API_URL`.
+- `src/services/productsApi.js`: consumo de la API REST.
+- `src/utils/categoryVisuals.js`: estilos visuales por categoría.
 
-## Pruebas con Postman
+## Estado actual
 
-En `postman/collections/backend/` se incluyen solicitudes de ejemplo para login, registro y productos.
+El proyecto puede:
 
-Actualmente, el backend expone por HTTP solamente las rutas de lectura de productos y `POST /auth/login`. Las funciones CRUD existentes en el modelo no estan conectadas a rutas HTTP.
+- Leer todos los productos.
+- Filtrar productos por categoría.
+- Buscar un producto por su ID.
+- Mostrar los resultados en React.
+- Agregar productos al carrito.
+- Generar un JWT mediante el login de demostración.
 
-## Solucion de problemas
+Actualmente no existe una ruta `POST /api/products` en Express. Aunque el modelo incluye una función para crear productos, no está conectada a un controlador ni a una ruta HTTP.
 
-- **El frontend no puede conectarse:** verifica que el backend este ejecutandose en el puerto 3000 y que `front/.env` contenga la URL correcta.
-- **Error de CORS:** el backend habilita CORS con origen `*`.
-- **No aparecen productos:** revisa que existan documentos en la coleccion `products` y que las reglas de Firestore permitan lectura.
-- **Un producto no se encuentra:** usa el ID del documento de Firestore, no solo un campo `id` interno.
-- **El login falla:** confirma email y password de la cuenta de demostracion configurada en el controlador.
-- **Firebase no se inicializa:** verifica las variables de entorno del backend y el `projectId` configurado.
+Por esta razón, los productos deben cargarse directamente desde la consola de Firebase o implementando un endpoint de creación.
+
+## Reglas de seguridad
+
+Las reglas de Firestore deben permitir al cliente o al backend realizar las operaciones requeridas.
+
+Para leer productos, las reglas deben permitir `read` sobre la colección `products`. Para crear productos mediante el frontend o una API, también deben permitir `create`.
+
+No utilices reglas abiertas en producción:
+
+```javascript
+allow read, write: if true;
+```
