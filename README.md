@@ -1,23 +1,10 @@
-# TalentoStore
+# API Backend - TalentoStore
 
-Aplicación full stack desarrollada con Node.js, Express, Firebase y React.
+API REST desarrollada con Node.js, Express y Firebase.
 
-## Descripción
+La API permite consultar productos almacenados en Cloud Firestore y autenticar usuarios mediante JWT.
 
-TalentoStore permite consultar productos almacenados en Cloud Firestore desde una API REST y mostrarlos en una interfaz web construida con React y Vite.
-
-El proyecto incluye:
-
-- Catálogo de productos.
-- Filtro por categoría.
-- Consulta de productos por ID.
-- Carrito de compras.
-- Inspector de peticiones HTTP.
-- Inicio de sesión de demostración con JWT.
-
-## Tecnologías
-
-### Backend
+## Tecnologias
 
 - Node.js
 - Express
@@ -27,32 +14,28 @@ El proyecto incluye:
 - JSON Web Token
 - dotenv
 - CORS
-
-### Frontend
-
-- React
-- Vite
-- Tailwind CSS
-- Lucide React
+- body-parser
+- Nodemon
 
 ## Requisitos
 
-- Node.js 18 o superior.
+- Node.js 18 o posterior.
 - npm.
 - Un proyecto de Firebase.
 - Cloud Firestore habilitado.
+- Una aplicacion web registrada en Firebase.
 
-## Configuración
+## Instalacion
 
-### 1. Instalar las dependencias del backend
-
-Desde la carpeta `proyectoTT`:
+Desde la raiz de `proyectoTT`:
 
 ```bash
 npm install
 ```
 
-Crear un archivo `.env` con las variables de Firebase:
+## Configuracion
+
+Crear un archivo `.env` en la raiz del proyecto:
 
 ```env
 apiKey=TU_API_KEY
@@ -62,88 +45,61 @@ appId=TU_APP_ID
 JWT_SECRET_KEY=TU_CLAVE_SECRETA
 ```
 
-El proyecto usa actualmente `projectId: "back-tt"` y un `messagingSenderId` específico en `src/data/data.js`. Estos valores deben reemplazarse si se utiliza otro proyecto de Firebase.
+El archivo `.env` no debe subirse al repositorio ni compartirse.
 
-> No subas el archivo `.env` ni compartas las credenciales.
+En `src/data/data.js` se configura la conexion con Firebase:
 
-### 2. Configurar Firestore
+```javascript
+const firebaseConfig = {
+  apiKey: process.env.apiKey,
+  authDomain: process.env.authDomain,
+  projectId: "back-tt",
+  storageBucket: process.env.storageBucket,
+  messagingSenderId: "837140963363",
+  appId: process.env.appId
+};
+```
 
-Crear una colección llamada `products`.
+Si utilizas otro proyecto de Firebase, reemplaza `projectId` y `messagingSenderId` por los valores correspondientes.
 
-Cada documento puede tener, como mínimo, los siguientes campos:
+## Configuracion de Firestore
+
+La API utiliza la coleccion `products`.
+
+Ejemplo de documento:
 
 ```json
 {
   "nombre": "Producto de ejemplo",
-  "categoria": "electronics",
+  "category": "bebida",
   "precio": 999,
   "stock": 10,
-  "imagen": "https://ejemplo.com/producto.png",
-  "descripcion": "Descripción del producto"
 }
 ```
 
-El campo utilizado por la ruta `/api/products/:id` debe ser el ID generado por el documento en Firestore.
+La ruta `/api/products/:id` recibe el ID generado por Firestore para cada documento.
 
-También se aceptan algunos nombres alternativos mediante el normalizador del frontend:
+## Ejecucion
 
-- `title` o `nombre`.
-- `category` o `categoria`.
-- `price` o `precio`.
-- `image` o `imagen`.
-- `description` o `descripcion`.
-
-### 3. Instalar el frontend
-
-```bash
-cd front
-npm install
-```
-
-Crear `front/.env`:
-
-```env
-VITE_API_URL=http://localhost:3000
-```
-
-## Ejecución
-
-### Backend
-
-Desde la carpeta `proyectoTT`:
+Modo desarrollo con recarga automatica:
 
 ```bash
 npm run dev
 ```
 
-También puede iniciarse sin Nodemon:
+Modo normal:
 
 ```bash
 npm start
 ```
 
-Servidor disponible en:
+El servidor escucha en:
 
 ```text
 http://localhost:3000
 ```
 
-### Frontend
-
-Desde otra terminal:
-
-```bash
-cd front
-npm run dev
-```
-
-Vite normalmente iniciará la aplicación en:
-
-```text
-http://localhost:5173
-```
-
-## API
+## Endpoints
 
 ### Obtener todos los productos
 
@@ -151,7 +107,7 @@ http://localhost:5173
 GET /api/products
 ```
 
-Respuesta:
+Respuesta exitosa:
 
 ```json
 {
@@ -160,13 +116,11 @@ Respuesta:
 }
 ```
 
-### Filtrar productos por categoría
+### Filtrar productos por categoria
 
 ```http
-GET /api/products?category=electronics
+GET /api/products?category=infusiones
 ```
-
-La API también acepta el parámetro `categoria`.
 
 ### Obtener un producto por ID
 
@@ -174,7 +128,7 @@ La API también acepta el parámetro `categoria`.
 GET /api/products/ID_DEL_DOCUMENTO
 ```
 
-Respuesta:
+Respuesta exitosa:
 
 ```json
 {
@@ -183,7 +137,7 @@ Respuesta:
 }
 ```
 
-### Inicio de sesión
+### Iniciar sesion
 
 ```http
 POST /auth/login
@@ -195,16 +149,57 @@ Content-Type: application/json
 }
 ```
 
-Las credenciales están configuradas actualmente en `src/controllers/auth.controllers.js`.
+Credenciales configuradas en `src/controllers/auth.controllers.js`.
 
-## Códigos HTTP
+Respuesta exitosa:
 
-| Código | Situación |
+```json
+{
+  "token": "JWT"
+}
+```
+
+## Endpoints pendientes de implementar
+
+Las siguientes rutas describen las operaciones de escritura que todavia no estan conectadas al backend:
+
+### Crear un producto
+
+```http
+POST /api/products
+Content-Type: application/json
+```
+
+El modelo contiene `crearProducto(nuevoProducto)`, pero falta agregar el controlador y registrar la ruta en Express.
+
+### Eliminar un producto
+
+```http
+DELETE /api/products/:id
+```
+
+El modelo contiene `eliminarProducto(idDocumento)`, pero falta agregar el controlador y registrar la ruta en Express.
+
+## Uso del token JWT
+
+Las rutas protegidas pueden requerir el token en el encabezado de autorizacion:
+
+```http
+Authorization: Bearer JWT
+```
+
+El middleware `authentication.js` verifica el token con `JWT_SECRET_KEY`.
+
+Actualmente el middleware no esta aplicado sobre las rutas de productos.
+
+## Respuestas HTTP
+
+| Codigo | Situacion |
 | --- | --- |
-| `200` | Consulta realizada correctamente |
-| `400` | Falta un parámetro obligatorio |
+| `200` | Operacion realizada correctamente |
+| `400` | Falta el ID del producto |
 | `401` | Credenciales o token ausente |
-| `403` | Token JWT inválido |
+| `403` | Token JWT invalido |
 | `404` | Producto o ruta no encontrada |
 | `500` | Error interno del servidor o Firebase |
 
@@ -215,67 +210,73 @@ proyectoTT/
 ├── index.js
 ├── package.json
 ├── .env
-├── front/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── config/
-│   │   ├── services/
-│   │   └── utils/
-│   ├── .env
-│   └── package.json
-├── postman/
 └── src/
     ├── controllers/
+    │   ├── auth.controllers.js
+    │   └── products.controllers.js
     ├── data/
+    │   └── data.js
     ├── middlewares/
+    │   └── authentication.js
     ├── models/
+    │   ├── auth.models.js
+    │   └── products.models.js
     ├── routes/
+    │   ├── auth.routes.js
+    │   └── products.routes.js
     ├── services/
+    │   ├── auth.services.js
+    │   └── products.services.js
     └── utils/
+        └── token-generator.js
 ```
 
-## Organización del backend
+## Organizacion del codigo
 
-- `index.js`: configuración de Express y CORS.
-- `src/routes/`: definición de rutas.
-- `src/controllers/`: manejo de solicitudes y respuestas.
-- `src/services/`: lógica de la aplicación.
-- `src/models/`: operaciones con Firebase.
-- `src/data/data.js`: inicialización de Firebase.
-- `src/middlewares/authentication.js`: validación de tokens JWT.
-- `src/utils/token-generator.js`: generación de tokens JWT.
+- `index.js`: configura Express, CORS y las rutas principales.
+- `src/routes/`: define las rutas de autenticacion y productos.
+- `src/controllers/`: recibe las solicitudes y construye las respuestas.
+- `src/services/`: contiene la logica de negocio.
+- `src/models/`: ejecuta las operaciones sobre Firebase.
+- `src/data/data.js`: inicializa Firebase, Firestore y Authentication.
+- `src/middlewares/authentication.js`: valida tokens JWT.
+- `src/utils/token-generator.js`: genera tokens JWT.
 
-## Organización del frontend
+## Operaciones de escritura
 
-- `src/App.jsx`: estado principal de la aplicación y carrito.
-- `src/components/`: componentes visuales.
-- `src/config/env.js`: lectura de `VITE_API_URL`.
-- `src/services/productsApi.js`: consumo de la API REST.
-- `src/utils/categoryVisuals.js`: estilos visuales por categoría.
+El modelo `src/models/products.models.js` contiene funciones para crear, actualizar y eliminar productos:
 
-## Estado actual
+- `crearProducto(nuevoProducto)`.
+- `eliminarProducto(idDocumento)`.
+- `updateDoc()` esta importado en el modelo, pero no existe una funcion de actualizacion exportada.
 
-El proyecto puede:
+Sin embargo, ninguna operacion de escritura esta conectada actualmente a una ruta HTTP.
 
-- Leer todos los productos.
-- Filtrar productos por categoría.
-- Buscar un producto por su ID.
-- Mostrar los resultados en React.
-- Agregar productos al carrito.
-- Generar un JWT mediante el login de demostración.
+Las rutas disponibles solo permiten consultar productos. Para implementar estas operaciones faltaria agregar:
 
-Actualmente no existe una ruta `POST /api/products` en Express. Aunque el modelo incluye una función para crear productos, no está conectada a un controlador ni a una ruta HTTP.
+```http
+POST /api/products
+DELETE /api/products/:id
+```
 
-Por esta razón, los productos deben cargarse directamente desde la consola de Firebase o implementando un endpoint de creación.
+Y un controlador en `src/controllers/products.controllers.js` que invoque las funciones correspondientes del modelo.
 
-## Reglas de seguridad
+Por el momento, los productos deben agregarse o eliminarse directamente desde la consola de Firebase.
 
-Las reglas de Firestore deben permitir al cliente o al backend realizar las operaciones requeridas.
+La eliminacion puede implementarse con la funcion existente `eliminarProducto(idDocumento)`. Esta funcion utiliza el ID del documento de Firestore y elimina el documento de la coleccion `products`.
 
-Para leer productos, las reglas deben permitir `read` sobre la colección `products`. Para crear productos mediante el frontend o una API, también deben permitir `create`.
+## Seguridad de Firestore
 
-No utilices reglas abiertas en producción:
+Las reglas deben permitir lectura:
 
 ```javascript
-allow read, write: if true;
+allow read: if true;
 ```
+
+Si se implementa la carga mediante el backend, tambien se necesita permiso de escritura:
+
+```javascript
+allow create: if true;
+```
+
+No se recomienda utilizar reglas abiertas en produccion. Deben configurarse permisos de autenticacion y escritura segun los usuarios autorizados.
